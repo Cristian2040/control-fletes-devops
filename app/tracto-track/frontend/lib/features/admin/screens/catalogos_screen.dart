@@ -7,17 +7,15 @@ import '../../../shared/widgets/online_indicator.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../widgets/admin_bottom_nav_bar.dart';
 
-/**
- * A-05 a A-08 · Catálogos Operativos (RF-05)
- * 
- * Permite al administrador consultar y buscar en las 4 entidades operativas:
- *   - A-05: Camiones (placas, marca, modelo, año, capacidad, estado)
- *   - A-06: Choferes (nombre, licencia federal, contacto, disponibilidad)
- *   - A-07: Clientes (razón social, RFC, días de crédito, estado)
- *   - A-08: Tarifas (ruta pactada, tipo de carga, capacidad, importe MXN)
- * 
- * Cada pestaña incluye buscador en tiempo real y acceso al alta correspondiente (+ Alta).
- */
+/// A-05 a A-08 · Catálogos Operativos (RF-05)
+/// 
+/// Permite al administrador consultar y buscar en las 4 entidades operativas:
+///   - A-05: Camiones (placas, marca, modelo, año, capacidad, estado)
+///   - A-06: Choferes (nombre, licencia federal, contacto, disponibilidad)
+///   - A-07: Clientes (razón social, RFC, días de crédito, estado)
+///   - A-08: Tarifas (ruta pactada, tipo de carga, capacidad, importe MXN)
+/// 
+/// Cada pestaña incluye buscador en tiempo real y acceso al alta correspondiente (+ Alta).
 class CatalogosScreen extends StatefulWidget {
   final int initialTabIndex;
 

@@ -3,12 +3,10 @@ import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/online_indicator.dart';
 
-/**
- * A-10 · Alta en Catálogo – Choferes (RF-05)
- * 
- * Formulario para registrar un nuevo chofer en el catálogo operativo:
- * nombre, licencia federal y teléfono celular.
- */
+/// A-10 · Alta en Catálogo – Choferes (RF-05)
+/// 
+/// Formulario para registrar un nuevo chofer en el catálogo operativo:
+/// nombre, licencia federal y teléfono celular.
 class AltaChoferScreen extends StatefulWidget {
   const AltaChoferScreen({super.key});
 

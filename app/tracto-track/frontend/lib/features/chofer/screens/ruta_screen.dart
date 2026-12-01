@@ -7,13 +7,11 @@ import '../../../shared/widgets/online_indicator.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../widgets/chofer_bottom_nav_bar.dart';
 
-/**
- * C-02 · Ruta – Inicio del chofer (RF-02)
- * 
- * Resume la asignación vigente (unidad, tramo y cliente),
- * muestra los comprobantes capturados recientemente y da acceso
- * directo al registro de un nuevo gasto (+ Registrar Gasto de Ruta).
- */
+/// C-02 · Ruta – Inicio del chofer (RF-02)
+/// 
+/// Resume la asignación vigente (unidad, tramo y cliente),
+/// muestra los comprobantes capturados recientemente y da acceso
+/// directo al registro de un nuevo gasto (+ Registrar Gasto de Ruta).
 class RutaScreen extends StatefulWidget {
   const RutaScreen({super.key});
 

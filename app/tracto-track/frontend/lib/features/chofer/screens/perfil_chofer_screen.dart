@@ -5,12 +5,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../widgets/chofer_bottom_nav_bar.dart';
 
-/**
- * C-06 · Perfil de Operador (Cierre de Sesión y Asignación)
- * 
- * Muestra los datos del operador y su asignación vigente,
- * y permite cerrar la sesión activa.
- */
+/// C-06 · Perfil de Operador (Cierre de Sesión y Asignación)
+/// 
+/// Muestra los datos del operador y su asignación vigente,
+/// y permite cerrar la sesión activa.
 class PerfilChoferScreen extends StatelessWidget {
   const PerfilChoferScreen({super.key});
 

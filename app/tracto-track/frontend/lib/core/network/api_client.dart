@@ -411,7 +411,7 @@ class ApiClient {
     final payload = {
       'tipo': tipo,
       'monto': monto,
-      if (odometro != null) 'odometro': odometro,
+      'odometro': ?odometro,
       'proveedor': proveedor,
       'fotografiaUrl': fotografiaUrl ?? '',
       'fotografiaBase64': fotografiaBase64 ?? '',
@@ -1272,7 +1272,7 @@ class ApiClient {
           '/api/gastos/$targetId/auditoria',
           body: {
             'estadoAuditoria': estadoLimpio,
-            if (motivoRechazo != null) 'motivoRechazo': motivoRechazo,
+            'motivoRechazo': ?motivoRechazo,
           },
         );
         if (res.statusCode == 200) {

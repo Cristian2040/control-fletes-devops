@@ -3,12 +3,10 @@ import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/online_indicator.dart';
 
-/**
- * A-11 · Alta en Catálogo – Clientes (RF-05)
- * 
- * Formulario para registrar un nuevo cliente en el catálogo operativo:
- * razón social, RFC y días de crédito.
- */
+/// A-11 · Alta en Catálogo – Clientes (RF-05)
+/// 
+/// Formulario para registrar un nuevo cliente en el catálogo operativo:
+/// razón social, RFC y días de crédito.
 class AltaClienteScreen extends StatefulWidget {
   const AltaClienteScreen({super.key});
 

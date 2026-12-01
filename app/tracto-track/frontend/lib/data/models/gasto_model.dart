@@ -1,7 +1,5 @@
-/**
- * Modelo de datos: Gasto (RF-02, US-03, RF-06, US-08, US-08b)
- * Representa un comprobante de gasto documentado en ruta y sujeto a auditoría.
- */
+/// Modelo de datos: Gasto (RF-02, US-03, RF-06, US-08, US-08b)
+/// Representa un comprobante de gasto documentado en ruta y sujeto a auditoría.
 class GastoModel {
   final String id;
   final String folio;
