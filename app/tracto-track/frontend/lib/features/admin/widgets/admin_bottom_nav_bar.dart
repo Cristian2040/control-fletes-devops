@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 
-/**
- * Barra de navegación inferior para el módulo Administrador (A-02 a A-17).
- * Secciones:
- *   - 0: Tablero (A-02)
- *   - 1: Viajes (A-03)
- *   - 2: Catálogos (A-05 a A-08)
- *   - 3: Auditoría (A-13)
- *   - 4: Liquidación (A-15)
- *   - 5: Perfil (A-17)
- */
+/// Barra de navegación inferior para el módulo Administrador (A-02 a A-17).
+/// Secciones:
+///   - 0: Tablero (A-02)
+///   - 1: Viajes (A-03)
+///   - 2: Catálogos (A-05 a A-08)
+///   - 3: Auditoría (A-13)
+///   - 4: Liquidación (A-15)
+///   - 5: Perfil (A-17)
 class AdminBottomNavBar extends StatelessWidget {
   final int currentIndex;
 

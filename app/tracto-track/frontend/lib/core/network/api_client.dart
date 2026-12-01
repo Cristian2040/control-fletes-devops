@@ -250,24 +250,60 @@ class ApiClient {
 
   // --- Métodos HTTP Base ---
 
+  bool _esErrorRed(Object e) {
+    final s = e.toString();
+    return s.contains('SocketException') ||
+        s.contains('TimeoutException') ||
+        s.contains('ClientException') ||
+        s.contains('Connection refused') ||
+        s.contains('Connection timed out');
+  }
+
   /// GET request
   Future<http.Response> get(String endpoint) async {
-    final url = Uri.parse('$_baseUrl$endpoint');
-    return http.get(url, headers: _headers).timeout(
-          const Duration(milliseconds: AppConstants.httpTimeout),
-        );
+    try {
+      final url = Uri.parse('$_baseUrl$endpoint');
+      return await http.get(url, headers: _headers).timeout(
+            const Duration(milliseconds: AppConstants.httpTimeout),
+          );
+    } catch (e) {
+      if (_baseUrl != AppConstants.apiBaseUrl && _esErrorRed(e)) {
+        _baseUrl = AppConstants.apiBaseUrl;
+        final fallbackUrl = Uri.parse('$_baseUrl$endpoint');
+        return http.get(fallbackUrl, headers: _headers).timeout(
+              const Duration(milliseconds: AppConstants.httpTimeout),
+            );
+      }
+      rethrow;
+    }
   }
 
   /// POST request
   Future<http.Response> post(String endpoint, {Map<String, dynamic>? body}) async {
-    final url = Uri.parse('$_baseUrl$endpoint');
-    return http.post(
-      url,
-      headers: _headers,
-      body: body != null ? jsonEncode(body) : null,
-    ).timeout(
-      const Duration(milliseconds: AppConstants.httpTimeout),
-    );
+    final encodedBody = body != null ? jsonEncode(body) : null;
+    try {
+      final url = Uri.parse('$_baseUrl$endpoint');
+      return await http.post(
+        url,
+        headers: _headers,
+        body: encodedBody,
+      ).timeout(
+        const Duration(milliseconds: AppConstants.httpTimeout),
+      );
+    } catch (e) {
+      if (_baseUrl != AppConstants.apiBaseUrl && _esErrorRed(e)) {
+        _baseUrl = AppConstants.apiBaseUrl;
+        final fallbackUrl = Uri.parse('$_baseUrl$endpoint');
+        return http.post(
+          fallbackUrl,
+          headers: _headers,
+          body: encodedBody,
+        ).timeout(
+          const Duration(milliseconds: AppConstants.httpTimeout),
+        );
+      }
+      rethrow;
+    }
   }
 
   /// PUT request
@@ -297,40 +333,43 @@ class ApiClient {
       'id': 'demo_1',
       'folio': '#TT-000140',
       'tipo': 'diesel',
-      'monto': 4850.0,
-      'odometro': 141800.0,
-      'proveedor': 'Oxxo Gas Matehuala',
+      'monto': 1240.0,
+      'odometro': 148320.0,
+      'proveedor': 'ESTACIÓN PEMEX 4402',
       'fotografiaUrl': 'demo_ticket_diesel.jpg',
       'fotografiaBase64': 'demo_base64_foto',
       'placasCamion': 'NLZ-8823-A',
+      'choferNombre': 'Jorge González',
       'estadoSincronizacion': 'sincronizado',
-      'estadoAuditoria': 'aprobado',
+      'estadoAuditoria': 'pendiente',
       'fecha': DateTime.now().subtract(const Duration(hours: 5)).toIso8601String(),
     },
     {
       'id': 'demo_2',
       'folio': '#TT-000141',
       'tipo': 'fluidos',
-      'monto': 620.0,
-      'odometro': 142100.0,
-      'proveedor': 'Refaccionaria San Luis',
+      'monto': 380.0,
+      'odometro': 148450.0,
+      'proveedor': 'Taller Caminos',
       'fotografiaUrl': 'demo_ticket_aceite.jpg',
       'fotografiaBase64': 'demo_base64_foto',
       'placasCamion': 'NLZ-8823-A',
+      'choferNombre': 'Jorge González',
       'estadoSincronizacion': 'sincronizado',
-      'estadoAuditoria': 'aprobado',
+      'estadoAuditoria': 'pendiente',
       'fecha': DateTime.now().subtract(const Duration(hours: 2)).toIso8601String(),
     },
     {
       'id': 'demo_3',
       'folio': '#TT-000142',
       'tipo': 'viaticos',
-      'monto': 380.0,
-      'odometro': null,
-      'proveedor': 'Restaurante El Parador',
+      'monto': 650.0,
+      'odometro': 148600.0,
+      'proveedor': 'Caseta MTY-SLP',
       'fotografiaUrl': 'demo_ticket_comida.jpg',
       'fotografiaBase64': 'demo_base64_foto',
       'placasCamion': 'NLZ-8823-A',
+      'choferNombre': 'Jorge González',
       'estadoSincronizacion': 'sincronizado',
       'estadoAuditoria': 'pendiente',
       'fecha': DateTime.now().subtract(const Duration(minutes: 45)).toIso8601String(),
@@ -372,7 +411,7 @@ class ApiClient {
     final payload = {
       'tipo': tipo,
       'monto': monto,
-      if (odometro != null) 'odometro': odometro,
+      'odometro': ?odometro,
       'proveedor': proveedor,
       'fotografiaUrl': fotografiaUrl ?? '',
       'fotografiaBase64': fotografiaBase64 ?? '',
@@ -752,13 +791,15 @@ class ApiClient {
         final res = await post('/api/camiones', body: payload);
         if (res.statusCode == 201) {
           final data = jsonDecode(res.body);
-          return CamionModel.fromJson(data['data']['camion']);
-        } else {
+          final creado = CamionModel.fromJson(data['data']['camion']);
+          _demoCamiones.insert(0, creado.toJson());
+          return creado;
+        } else if (res.statusCode == 400 || res.statusCode == 409) {
           final err = jsonDecode(res.body);
-          throw Exception(err['message'] ?? 'Error al guardar camión');
+          throw Exception(err['message'] ?? err['mensaje'] ?? 'Error al guardar camión');
         }
       } catch (e) {
-        if (!e.toString().contains('SocketException')) rethrow;
+        if (!_esErrorRed(e)) rethrow;
       }
     }
 
@@ -829,13 +870,15 @@ class ApiClient {
         final res = await post('/api/choferes', body: payload);
         if (res.statusCode == 201) {
           final data = jsonDecode(res.body);
-          return ChoferModel.fromJson(data['data']['chofer']);
-        } else {
+          final creado = ChoferModel.fromJson(data['data']['chofer']);
+          _demoChoferes.insert(0, creado.toJson());
+          return creado;
+        } else if (res.statusCode == 400 || res.statusCode == 409) {
           final err = jsonDecode(res.body);
-          throw Exception(err['message'] ?? 'Error al guardar chofer');
+          throw Exception(err['message'] ?? err['mensaje'] ?? 'Error al guardar chofer');
         }
       } catch (e) {
-        if (!e.toString().contains('SocketException')) rethrow;
+        if (!_esErrorRed(e)) rethrow;
       }
     }
 
@@ -902,13 +945,15 @@ class ApiClient {
         final res = await post('/api/clientes', body: payload);
         if (res.statusCode == 201) {
           final data = jsonDecode(res.body);
-          return ClienteModel.fromJson(data['data']['cliente']);
-        } else {
+          final creado = ClienteModel.fromJson(data['data']['cliente']);
+          _demoClientes.insert(0, creado.toJson());
+          return creado;
+        } else if (res.statusCode == 400 || res.statusCode == 409) {
           final err = jsonDecode(res.body);
-          throw Exception(err['message'] ?? 'Error al guardar cliente');
+          throw Exception(err['message'] ?? err['mensaje'] ?? 'Error al guardar cliente');
         }
       } catch (e) {
-        if (!e.toString().contains('SocketException')) rethrow;
+        if (!_esErrorRed(e)) rethrow;
       }
     }
 
@@ -972,13 +1017,15 @@ class ApiClient {
         final res = await post('/api/tarifas', body: payload);
         if (res.statusCode == 201) {
           final data = jsonDecode(res.body);
-          return TarifaModel.fromJson(data['data']['tarifa']);
-        } else {
+          final creado = TarifaModel.fromJson(data['data']['tarifa']);
+          _demoTarifas.insert(0, creado.toJson());
+          return creado;
+        } else if (res.statusCode == 400 || res.statusCode == 409) {
           final err = jsonDecode(res.body);
-          throw Exception(err['message'] ?? 'Error al guardar tarifa');
+          throw Exception(err['message'] ?? err['mensaje'] ?? 'Error al guardar tarifa');
         }
       } catch (e) {
-        if (!e.toString().contains('SocketException')) rethrow;
+        if (!_esErrorRed(e)) rethrow;
       }
     }
 
@@ -1123,13 +1170,17 @@ class ApiClient {
         final res = await post('/api/viajes', body: payload);
         if (res.statusCode == 201) {
           final data = jsonDecode(res.body);
-          return ViajeModel.fromJson(data['data']['viaje']);
-        } else {
+          final creado = ViajeModel.fromJson(data['data']['viaje']);
+          _demoViajes.insert(0, creado.toJson());
+          return creado;
+        } else if (res.statusCode == 400 || res.statusCode == 409) {
           final err = jsonDecode(res.body);
-          throw Exception(err['message'] ?? 'Error al emitir orden de viaje');
+          throw Exception(
+            err['message'] ?? err['mensaje'] ?? 'Error al emitir orden de viaje',
+          );
         }
       } catch (e) {
-        if (!e.toString().contains('SocketException')) rethrow;
+        if (!_esErrorRed(e)) rethrow;
       }
     }
 
@@ -1162,6 +1213,79 @@ class ApiClient {
     );
     _demoViajes.insert(0, nuevo.toJson());
     return nuevo;
+  }
+
+  // =========================================================================
+  // AUDITORÍA EN RUTA Y VALIDACIÓN DE FOTOGRAFÍA (Sprint 8 — A-13, A-14, RF-06, US-08, US-08b)
+  // =========================================================================
+
+  /// Obtiene los comprobantes de gastos para el módulo de Auditoría en Ruta (A-13, RF-06).
+  Future<List<GastoModel>> fetchGastosAuditoria({String? estadoAuditoria}) async {
+    final resultado = await obtenerGastos();
+    final rawList = (resultado['gastos'] as List? ?? [])
+        .map((e) => GastoModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+
+    if (estadoAuditoria != null && estadoAuditoria.isNotEmpty) {
+      final filtro = estadoAuditoria.toLowerCase().trim();
+      return rawList
+          .where((g) => g.estadoAuditoria.toLowerCase() == filtro)
+          .toList();
+    }
+    return rawList;
+  }
+
+  /// Aprueba o rechaza un comprobante fotográfico (A-14 — US-08, US-08b).
+  Future<GastoModel> auditarGasto({
+    required GastoModel gasto,
+    required String estadoAuditoria,
+    String? motivoRechazo,
+  }) async {
+    final estadoLimpio = estadoAuditoria.toLowerCase().trim();
+    final idOrFolio = gasto.id.isNotEmpty ? gasto.id : gasto.folio;
+
+    // 1. Actualizar en almacenamiento local y en lista demo en memoria
+    await _localRepo.actualizarAuditoria(
+      idOrFolio,
+      estadoLimpio,
+      motivoRechazo: motivoRechazo,
+    );
+
+    for (final item in _demoGastos) {
+      if (item['id'] == gasto.id || item['folio'] == gasto.folio) {
+        item['estadoAuditoria'] = estadoLimpio;
+        if (motivoRechazo != null) {
+          item['motivoRechazo'] = motivoRechazo;
+        }
+      }
+    }
+
+    // 2. Transmitir dictamen al backend si hay sesión y red activa
+    if (hasToken && !_modoAvion) {
+      try {
+        final targetId = Uri.encodeComponent(
+          gasto.id.isNotEmpty && !gasto.id.startsWith('demo_') && !gasto.id.startsWith('offline_')
+              ? gasto.id
+              : gasto.folio,
+        );
+        final res = await put(
+          '/api/gastos/$targetId/auditoria',
+          body: {
+            'estadoAuditoria': estadoLimpio,
+            'motivoRechazo': ?motivoRechazo,
+          },
+        );
+        if (res.statusCode == 200) {
+          final data = jsonDecode(res.body);
+          return GastoModel.fromJson(data['data']['gasto']);
+        }
+      } catch (_) {}
+    }
+
+    return gasto.copyWith(
+      estadoAuditoria: estadoLimpio,
+      motivoRechazo: motivoRechazo ?? '',
+    );
   }
 
   /// Verifica si la respuesta indica token expirado (401)

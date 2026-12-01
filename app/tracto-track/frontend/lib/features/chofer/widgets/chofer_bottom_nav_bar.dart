@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 
-/**
- * Barra de navegación inferior para el módulo Chofer (C-02, C-05, C-06).
- * Secciones:
- *   - 0: Ruta (C-02)
- *   - 1: Mis Gastos (C-05)
- *   - 2: Mi Perfil (C-06)
- */
+/// Barra de navegación inferior para el módulo Chofer (C-02, C-05, C-06).
+/// Secciones:
+///   - 0: Ruta (C-02)
+///   - 1: Mis Gastos (C-05)
+///   - 2: Mi Perfil (C-06)
 class ChoferBottomNavBar extends StatelessWidget {
   final int currentIndex;
 

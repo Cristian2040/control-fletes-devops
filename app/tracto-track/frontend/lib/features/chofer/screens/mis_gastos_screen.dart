@@ -5,12 +5,10 @@ import '../../../data/models/gasto_model.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../widgets/chofer_bottom_nav_bar.dart';
 
-/**
- * C-05 · Bitácora de Gastos – Mis Gastos (RF-02)
- * 
- * Historial de los gastos documentados en ruta, con el total acumulado
- * y el estatus de sincronización y de auditoría de cada comprobante.
- */
+/// C-05 · Bitácora de Gastos – Mis Gastos (RF-02)
+/// 
+/// Historial de los gastos documentados en ruta, con el total acumulado
+/// y el estatus de sincronización y de auditoría de cada comprobante.
 class MisGastosScreen extends StatefulWidget {
   const MisGastosScreen({super.key});
 

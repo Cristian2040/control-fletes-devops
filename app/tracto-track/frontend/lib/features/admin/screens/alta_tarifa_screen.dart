@@ -3,12 +3,10 @@ import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/online_indicator.dart';
 
-/**
- * A-12 · Alta en Catálogo – Tarifas (RF-05)
- * 
- * Formulario para registrar una nueva tarifa base en el catálogo operativo:
- * ruta pactada, tipo de carga, capacidad y monto base en MXN.
- */
+/// A-12 · Alta en Catálogo – Tarifas (RF-05)
+/// 
+/// Formulario para registrar una nueva tarifa base en el catálogo operativo:
+/// ruta pactada, tipo de carga, capacidad y monto base en MXN.
 class AltaTarifaScreen extends StatefulWidget {
   const AltaTarifaScreen({super.key});
 
@@ -145,7 +143,7 @@ class _AltaTarifaScreenState extends State<AltaTarifaScreen> {
                       ),
                       const SizedBox(height: 14),
                       DropdownButtonFormField<String>(
-                        value: _tipoCargaCtrl.text.isEmpty ? 'General' : _tipoCargaCtrl.text,
+                        initialValue: _tipoCargaCtrl.text.isEmpty ? 'General' : _tipoCargaCtrl.text,
                         decoration: const InputDecoration(
                           labelText: 'Tipo de Carga *',
                           prefixIcon: Icon(Icons.category_outlined),

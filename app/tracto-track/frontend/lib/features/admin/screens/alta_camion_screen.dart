@@ -3,12 +3,10 @@ import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/online_indicator.dart';
 
-/**
- * A-09 · Alta en Catálogo – Camiones (RF-05)
- * 
- * Formulario para registrar un nuevo camión en el catálogo operativo:
- * placas, marca, modelo, año y capacidad de carga.
- */
+/// A-09 · Alta en Catálogo – Camiones (RF-05)
+/// 
+/// Formulario para registrar un nuevo camión en el catálogo operativo:
+/// placas, marca, modelo, año y capacidad de carga.
 class AltaCamionScreen extends StatefulWidget {
   const AltaCamionScreen({super.key});
 

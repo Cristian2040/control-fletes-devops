@@ -311,3 +311,68 @@ Registro de entregas por Sprint, con lo construido, pruebas y decisiones.
 ### Pruebas
 - Backend: `backend/test/viajes.test.js` (56/56 tests pasando).
 - Frontend: `frontend/test/sprint7_viajes_test.dart` (54/54 tests pasando en toda la suite de Flutter).
+
+---
+
+## Sprint 8 — Auditoría en Ruta y Validación de Fotografía (A-13, A-14 — RF-06, US-08, US-08b, US-09comp)
+
+**Fecha:** Noviembre 2026
+
+### Entregables
+
+#### Backend
+- **Controlador `gastoController.js`** (`src/controllers/gastoController.js`):
+  - `auditarGasto` (`PUT / PATCH /api/gastos/:id/auditoria`): Permite al administrador aprobar (`aprobado`) o rechazar (`rechazado`, con `motivoRechazo`) los comprobantes fotográficos por ID o Folio (`#TT-######`).
+  - `listarGastos` (`GET /api/gastos`): Pobla datos de `chofer` y `usuario`, y devuelve el contador `pendientesAuditoria`.
+- **Rutas de Gastos y Auditoría** (`src/routes/gastos.js`):
+  - Endpoints `PUT /api/gastos/:id/auditoria` y `PATCH /api/gastos/:id/auditoria` protegidos con JWT.
+- **Pruebas de Integración**: `backend/test/auditoria.test.js` (7 suites / 61 pruebas Jest pasando).
+
+#### Frontend
+- **Modelo `GastoModel` y `LocalGastoRepository`**:
+  - Campos `choferNombre` y `motivoRechazo`, getters `isAuditoriaPendiente`, `isAprobado`, `isRechazado`.
+  - Método `actualizarAuditoria(...)` en `LocalGastoRepository` para persistir dictámenes localmente.
+- **Métodos en `ApiClient`** (`lib/core/network/api_client.dart`):
+  - `fetchGastosAuditoria({String? estadoAuditoria})` y `auditarGasto(...)` con soporte online y respaldo local/demo.
+- **Pantallas del Administrador (A-13, A-14)**:
+  - `AuditoriaScreen` (A-13, `lib/features/admin/screens/auditoria_screen.dart`): Encabezado con contador de tickets por revisar, insignia `PENDIENTE`, filtros por estado (`Por Revisar`, `Aprobados`, `Rechazados`, `Todos`), tarjetas de comprobante con chofer, placas, tipo, hora, monto y enlace `Auditar Ticket`.
+  - `ValidacionFotografiaScreen` (A-14, `lib/features/admin/screens/validacion_fotografia_screen.dart`): Tarjeta de evidencia fotográfica comprimida (`US-09comp`) con vista del ticket/fotografía real, tarjeta de datos declarados (`Chofer`, `Unidad`, `Odómetro Declarado`, `Monto en Comprobante`) y botones de dictamen `Rechazar Ticket (US-08b)` y `Aprobar Ticket (US-08)`.
+- **Rutas en `AppRoutes`** (`lib/core/routes/app_routes.dart`):
+  - Vinculación de `adminAuditoria` (A-13) y `adminValidacion` (A-14).
+
+### Pruebas
+- Backend: `backend/test/auditoria.test.js` (61/61 tests pasando).
+- Frontend: `frontend/test/sprint8_auditoria_test.dart` (58/58 tests pasando en toda la suite de Flutter).
+
+---
+
+## Sprint 9 — Captura Fotográfica Real, Compresión Automática, UX Alto Contraste/Tablet, Rendimiento y Supervisión General (S9-01, S9-02, S9-03, S9-05, US-09comp, S-04, A-17)
+
+**Fecha:** Noviembre 2026
+
+### Entregables
+
+#### Frontend
+- **S9-01 · Captura Real con Cámara/Galería y Compresión Automática (`US-09comp`)**:
+  - Integración de `image_picker` e `image` en `pubspec.yaml` y permisos `CAMERA` / `READ_MEDIA_IMAGES` en `AndroidManifest.xml`.
+  - `ImageCompressorService` (`lib/core/services/image_compressor_service.dart`): Redimensiona fotografías (máx. `1024 px`) y aplica compresión JPEG (`quality: 68`) antes de guardar localmente o transmitir, reportando tamaño original, tamaño comprimido y porcentaje real de ahorro.
+  - En `CapturaGastoScreen` (C-03, `lib/features/chofer/screens/captura_gasto_screen.dart`): botones **"Tomar Foto con Cámara (RF-02)"** y **"Elegir de Galería"**, miniatura real y modal de vista previa ampliada.
+- **S9-02 · Interfaz Simplificada de Alto Contraste para Chofer (`RNF-01`)**:
+  - Tema oscuro de alto contraste (`AppTheme.darkTheme`) validado para cabina con paleta semántica y botones de acceso rápido.
+- **S9-03 · Tablero del Administrador Responsivo para Teléfono y Tablet (`RNF-01`)**:
+  - `TableroScreen` (A-02, `lib/features/admin/screens/tablero_screen.dart`): Implementación de `LayoutBuilder` que adapta las tarjetas de módulos de 1 columna (teléfono `< 600 px`) a cuadrícula de 2 columnas con `Wrap` (tablet / horizontal `>= 600 px`).
+- **Pantalla A-17 · Perfil de Administrador – Supervisión General (`PerfilAdminScreen`)**:
+  - Implementada en `lib/features/admin/screens/perfil_admin_screen.dart` y vinculada en `AppRoutes.adminPerfil`.
+  - Muestra la tarjeta de cuenta (`HQ`, `Administrador de Flota`, `ACCESO TOTAL`), `PARÁMETROS DE INFRAESTRUCTURA` (`MongoDB NoSQL (RNF-02)`, `Node.js / Express`, `HTTPS + JWT (RNF-04)`) y botón destructivo `Cerrar Sesión de Administrador`.
+
+#### Backend
+- **Adaptador de Almacenamiento y Procesamiento de Evidencia (`imageStorageService.js`, S-04)**:
+  - Normalización de evidencias Base64, guardado local en `backend/uploads/` y exposición estática en `/uploads` (`src/app.js`).
+- **S9-05 · Pruebas de Rendimiento (`< 2000 ms`, `RNF-02`)**:
+  - Validación automatizada en `backend/test/compresion.test.js` midiendo tiempos de respuesta menores a 2 segundos en `/health`, `/api/tablero/resumen`, `/api/viajes`, `/api/gastos` y catálogos `/api/camiones`, `/api/choferes`, `/api/clientes`, `/api/tarifas`.
+
+> **Nota sobre S9-04**: Pendiente de autorización del equipo para activar el middleware condicional de HTTPS en producción y refuerzo de roles JWT (`US-10`).
+
+### Pruebas
+- Backend: `backend/test/compresion.test.js` (**8 suites / 68 tests pasando**).
+- Frontend: `frontend/test/sprint9_compresion_perfil_test.dart` (**7 suites / 63 tests pasando** en toda la suite de Flutter).

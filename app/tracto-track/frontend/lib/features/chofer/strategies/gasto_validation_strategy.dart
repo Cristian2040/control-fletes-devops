@@ -1,9 +1,8 @@
-/**
- * Patrón de Diseño P3: Strategy en Flutter
- * 
- * Encapsula las reglas de validación específicas para cada tipo de gasto
- * (Diésel, Fluidos, Viáticos) en clases intercambiables en tiempo de ejecución.
- */
+/// Patrón de Diseño P3: Strategy en Flutter
+/// 
+/// Encapsula las reglas de validación específicas para cada tipo de gasto
+/// (Diésel, Fluidos, Viáticos) en clases intercambiables en tiempo de ejecución.
+library;
 
 enum TipoGasto {
   diesel,

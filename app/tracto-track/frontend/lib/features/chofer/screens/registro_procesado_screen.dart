@@ -4,13 +4,11 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/models/gasto_model.dart';
 import '../../../shared/widgets/status_badge.dart';
 
-/**
- * C-04 · Registro Procesado – Evidencia Guardada (RF-02)
- * 
- * Confirma al chofer que su gasto fue guardado y transmitido,
- * mostrando el folio asignado (#TT-######) y el resumen del registro.
- * Permite capturar otro ticket o volver a la ruta activa.
- */
+/// C-04 · Registro Procesado – Evidencia Guardada (RF-02)
+/// 
+/// Confirma al chofer que su gasto fue guardado y transmitido,
+/// mostrando el folio asignado (#TT-######) y el resumen del registro.
+/// Permite capturar otro ticket o volver a la ruta activa.
 class RegistroProcesadoScreen extends StatelessWidget {
   final GastoModel? gasto;
 
@@ -110,7 +108,7 @@ class RegistroProcesadoScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'FOLIO ASIGNADO',
+                        'FOLIO ',
                         style: TextStyle(
                           color: AppTheme.textSecondary,
                           fontSize: 11,

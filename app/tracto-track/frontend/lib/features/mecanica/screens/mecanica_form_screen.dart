@@ -87,7 +87,7 @@ class _MecanicaFormScreenState extends State<MecanicaFormScreen> {
                     'Unidad afectada', Icons.local_shipping_outlined),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
-                  value: _camionSeleccionado,
+                  initialValue: _camionSeleccionado,
                   decoration: const InputDecoration(
                     labelText: 'Seleccionar camión/tráiler',
                     prefixIcon: Icon(Icons.local_shipping_outlined,
