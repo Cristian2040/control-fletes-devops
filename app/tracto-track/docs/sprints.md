@@ -346,27 +346,33 @@ Registro de entregas por Sprint, con lo construido, pruebas y decisiones.
 
 ---
 
-## Sprint 9 — Captura Fotográfica Real, Compresión Automática de Imágenes y Supervisión General (S9-01, S9-02, S9-03, US-09comp, S-04, A-17)
+## Sprint 9 — Captura Fotográfica Real, Compresión Automática, UX Alto Contraste/Tablet, Rendimiento y Supervisión General (S9-01, S9-02, S9-03, S9-05, US-09comp, S-04, A-17)
 
 **Fecha:** Noviembre 2026
 
 ### Entregables
 
 #### Frontend
-- **Captura Real con Cámara y Galería (`image_picker`)**:
-  - Integración de `image_picker` y permisos de cámara/galería en `AndroidManifest.xml`.
-  - En `CapturaGastoScreen` (C-03, `lib/features/chofer/screens/captura_gasto_screen.dart`), botones **"Tomar Foto con Cámara (RF-02)"** y **"Elegir de Galería"**, con miniatura interactiva y modal de vista previa ampliada.
-- **Compresión Automática de Imágenes en Cliente (S9-01, US-09comp)**:
-  - `ImageCompressorService` (`lib/core/services/image_compressor_service.dart`): Redimensiona fotografías de alta resolución (máx. 1024px) y aplica compresión JPEG optimizada (`quality: 68`) antes de guardar en almacenamiento local o transmitir a la API, calculando el porcentaje real de ahorro en KB.
+- **S9-01 · Captura Real con Cámara/Galería y Compresión Automática (`US-09comp`)**:
+  - Integración de `image_picker` e `image` en `pubspec.yaml` y permisos `CAMERA` / `READ_MEDIA_IMAGES` en `AndroidManifest.xml`.
+  - `ImageCompressorService` (`lib/core/services/image_compressor_service.dart`): Redimensiona fotografías (máx. `1024 px`) y aplica compresión JPEG (`quality: 68`) antes de guardar localmente o transmitir, reportando tamaño original, tamaño comprimido y porcentaje real de ahorro.
+  - En `CapturaGastoScreen` (C-03, `lib/features/chofer/screens/captura_gasto_screen.dart`): botones **"Tomar Foto con Cámara (RF-02)"** y **"Elegir de Galería"**, miniatura real y modal de vista previa ampliada.
+- **S9-02 · Interfaz Simplificada de Alto Contraste para Chofer (`RNF-01`)**:
+  - Tema oscuro de alto contraste (`AppTheme.darkTheme`) validado para cabina con paleta semántica y botones de acceso rápido.
+- **S9-03 · Tablero del Administrador Responsivo para Teléfono y Tablet (`RNF-01`)**:
+  - `TableroScreen` (A-02, `lib/features/admin/screens/tablero_screen.dart`): Implementación de `LayoutBuilder` que adapta las tarjetas de módulos de 1 columna (teléfono `< 600 px`) a cuadrícula de 2 columnas con `Wrap` (tablet / horizontal `>= 600 px`).
 - **Pantalla A-17 · Perfil de Administrador – Supervisión General (`PerfilAdminScreen`)**:
   - Implementada en `lib/features/admin/screens/perfil_admin_screen.dart` y vinculada en `AppRoutes.adminPerfil`.
-  - Muestra la tarjeta de cuenta (`HQ`, `Administrador de Flota`, `ACCESO TOTAL`), la tarjeta `PARÁMETROS DE INFRAESTRUCTURA` (`MongoDB NoSQL (RNF-02)`, `Node.js / Express`, `HTTPS + JWT (RNF-04)`) y el botón destructivo `Cerrar Sesión de Administrador`.
+  - Muestra la tarjeta de cuenta (`HQ`, `Administrador de Flota`, `ACCESO TOTAL`), `PARÁMETROS DE INFRAESTRUCTURA` (`MongoDB NoSQL (RNF-02)`, `Node.js / Express`, `HTTPS + JWT (RNF-04)`) y botón destructivo `Cerrar Sesión de Administrador`.
 
 #### Backend
-- **Servicio de Almacenamiento y Optimización de Evidencia (`imageStorageService.js`)**:
-  - Implementa el adaptador de almacenamiento local (`backend/uploads/`, S-04) y normalización de imágenes comprimidas en Base64 (`US-09comp`).
-  - Exposición estática de `/uploads` en `src/app.js` e integración en `gastoController.js`.
+- **Adaptador de Almacenamiento y Procesamiento de Evidencia (`imageStorageService.js`, S-04)**:
+  - Normalización de evidencias Base64, guardado local en `backend/uploads/` y exposición estática en `/uploads` (`src/app.js`).
+- **S9-05 · Pruebas de Rendimiento (`< 2000 ms`, `RNF-02`)**:
+  - Validación automatizada en `backend/test/compresion.test.js` midiendo tiempos de respuesta menores a 2 segundos en `/health`, `/api/tablero/resumen`, `/api/viajes`, `/api/gastos` y catálogos `/api/camiones`, `/api/choferes`, `/api/clientes`, `/api/tarifas`.
+
+> **Nota sobre S9-04**: Pendiente de autorización del equipo para activar el middleware condicional de HTTPS en producción y refuerzo de roles JWT (`US-10`).
 
 ### Pruebas
-- Backend: `backend/test/compresion.test.js` (8 suites / 63 tests pasando).
-- Frontend: `frontend/test/sprint9_compresion_perfil_test.dart` (61/61 tests pasando en toda la suite de Flutter).
+- Backend: `backend/test/compresion.test.js` (**8 suites / 68 tests pasando**).
+- Frontend: `frontend/test/sprint9_compresion_perfil_test.dart` (**7 suites / 63 tests pasando** en toda la suite de Flutter).
