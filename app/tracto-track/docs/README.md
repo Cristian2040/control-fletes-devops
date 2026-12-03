@@ -11,6 +11,7 @@
 | [modelo-de-datos.md](modelo-de-datos.md) | Esquemas MongoDB/Mongoose (`User`, `Truck`, `Client`, `Rate`, `Trip`, `Expense`) |
 | [frontend.md](frontend.md) | Catálogo completo de pantallas Flutter con **galería visual del nuevo diseño (`docs/images/`)** |
 | [trazabilidad.md](trazabilidad.md) | Matriz completa RF/RNF/US → pantallas → endpoints → pruebas automatizadas |
+| [validacion-caracteristicas.md](validacion-caracteristicas.md) | Validación punto por punto de las 7 características obligatorias y patrones `P1/P2/P3` con archivo y líneas exactas |
 | [offline-sync.md](offline-sync.md) | Arquitectura Offline-First (`OfflineSyncService`) y sincronización por lotes (`batch-sync`) |
 | [pruebas.md](pruebas.md) | Estrategia QA: pruebas de autenticación, seguridad, integración E2E y cobertura |
 | [uat-sprint10.md](uat-sprint10.md) | Pruebas de Aceptación de Usuario (UAT · S10-04) y checklist del Build de Entrega (S10-05) |

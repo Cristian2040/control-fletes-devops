@@ -10,6 +10,11 @@ import '../../data/models/expense_model.dart';
 /// - Almacenamiento local embebido en el dispositivo para gastos capturados sin red (Modo Avión / Offline).
 /// - Servicio en segundo plano que detecta reconexión a internet y sincroniza por lotes (Batch Sync)
 ///   con manejo de reintentos y cambio de bandera de "pendiente de sincronización" a "sincronizado".
+///
+/// Patrones de diseño implementados en esta clase:
+/// - **P1 — Singleton**: constructor privado `_internal()` + instancia única global [instance].
+/// - **P2 — Observer**: sujetos reactivos [isOnlineNotifier] y [pendingCountNotifier]
+///   (`ValueNotifier`) observados por la interfaz mediante `ValueListenableBuilder`.
 class OfflineSyncService {
   OfflineSyncService._internal();
   static final OfflineSyncService instance = OfflineSyncService._internal();

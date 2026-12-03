@@ -225,4 +225,27 @@ class CatalogRepository {
     );
     return RateCatalogItem.fromJson(data['rate'] as Map<String, dynamic>);
   }
+
+  // --------------------------------------------------------------------------
+  // ELIMINACIÓN DE CATÁLOGOS (DELETE /api/catalogs/.../:id)
+  // --------------------------------------------------------------------------
+  Future<String> deleteTruck(String id) async {
+    final data = await ApiClient.delete('${ApiConstants.trucksEndpoint}/$id');
+    return (data['message'] ?? 'Camión eliminado correctamente').toString();
+  }
+
+  Future<String> deleteDriver(String id) async {
+    final data = await ApiClient.delete('${ApiConstants.driversEndpoint}/$id');
+    return (data['message'] ?? 'Chofer eliminado correctamente').toString();
+  }
+
+  Future<String> deleteClient(String id) async {
+    final data = await ApiClient.delete('${ApiConstants.clientsEndpoint}/$id');
+    return (data['message'] ?? 'Cliente eliminado correctamente').toString();
+  }
+
+  Future<String> deleteRate(String id) async {
+    final data = await ApiClient.delete('${ApiConstants.ratesEndpoint}/$id');
+    return (data['message'] ?? 'Tarifa eliminada correctamente').toString();
+  }
 }

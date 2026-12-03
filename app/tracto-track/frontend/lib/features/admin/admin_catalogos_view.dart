@@ -123,10 +123,10 @@ class _AdminCatalogosViewState extends State<AdminCatalogosView> {
       final response = await _catalogRepository.fetchAllCatalogs();
       if (!mounted) return;
       setState(() {
-        if (response.trucks.isNotEmpty) _trucks = response.trucks;
-        if (response.drivers.isNotEmpty) _drivers = response.drivers;
-        if (response.clients.isNotEmpty) _clients = response.clients;
-        if (response.rates.isNotEmpty) _rates = response.rates;
+        _trucks = response.trucks;
+        _drivers = response.drivers;
+        _clients = response.clients;
+        _rates = response.rates;
       });
     } catch (_) {
       // Si el backend aún no se reinició, conserva los datos locales semilla
@@ -1184,6 +1184,18 @@ class _AdminCatalogosViewState extends State<AdminCatalogosView> {
                 subtitle: t.subtitle,
                 status: t.estado,
                 onTap: () => _showEditTruckModal(t),
+                onDelete: () => _confirmAndDeleteCatalogItem(
+                  entityLabel: 'camión',
+                  itemTitle: t.placa,
+                  onConfirmDelete: () async {
+                    final msg = await _catalogRepository.deleteTruck(t.id);
+                    if (!mounted) return;
+                    setState(() {
+                      _trucks = _trucks.where((item) => item.id != t.id).toList();
+                    });
+                    _showFeedback(msg);
+                  },
+                ),
               ))
           .toList(),
       1 => _drivers
@@ -1192,6 +1204,19 @@ class _AdminCatalogosViewState extends State<AdminCatalogosView> {
                 subtitle: d.subtitle,
                 status: d.estadoOperativo,
                 onTap: () => _showEditDriverModal(d),
+                onDelete: () => _confirmAndDeleteCatalogItem(
+                  entityLabel: 'chofer',
+                  itemTitle: d.nombre,
+                  onConfirmDelete: () async {
+                    final msg = await _catalogRepository.deleteDriver(d.id);
+                    if (!mounted) return;
+                    setState(() {
+                      _drivers =
+                          _drivers.where((item) => item.id != d.id).toList();
+                    });
+                    _showFeedback(msg);
+                  },
+                ),
               ))
           .toList(),
       2 => _clients
@@ -1200,6 +1225,19 @@ class _AdminCatalogosViewState extends State<AdminCatalogosView> {
                 subtitle: c.subtitle,
                 status: c.estado,
                 onTap: () => _showEditClientModal(c),
+                onDelete: () => _confirmAndDeleteCatalogItem(
+                  entityLabel: 'cliente',
+                  itemTitle: c.nombreEmpresa,
+                  onConfirmDelete: () async {
+                    final msg = await _catalogRepository.deleteClient(c.id);
+                    if (!mounted) return;
+                    setState(() {
+                      _clients =
+                          _clients.where((item) => item.id != c.id).toList();
+                    });
+                    _showFeedback(msg);
+                  },
+                ),
               ))
           .toList(),
       _ => _rates
@@ -1208,6 +1246,18 @@ class _AdminCatalogosViewState extends State<AdminCatalogosView> {
                 subtitle: r.subtitle,
                 status: r.estado,
                 onTap: () => _showEditRateModal(r),
+                onDelete: () => _confirmAndDeleteCatalogItem(
+                  entityLabel: 'tarifa',
+                  itemTitle: r.title,
+                  onConfirmDelete: () async {
+                    final msg = await _catalogRepository.deleteRate(r.id);
+                    if (!mounted) return;
+                    setState(() {
+                      _rates = _rates.where((item) => item.id != r.id).toList();
+                    });
+                    _showFeedback(msg);
+                  },
+                ),
               ))
           .toList(),
     };
@@ -1228,10 +1278,76 @@ class _AdminCatalogosViewState extends State<AdminCatalogosView> {
               subtitle: item.subtitle,
               statusLabel: item.status,
               onTap: item.onTap,
+              onDelete: item.onDelete,
             ),
           ),
         )
         .toList();
+  }
+
+  Future<void> _confirmAndDeleteCatalogItem({
+    required String entityLabel,
+    required String itemTitle,
+    required Future<void> Function() onConfirmDelete,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF14161B),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+        title: Text(
+          'Eliminar $entityLabel',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: Text(
+          '¿Deseas eliminar "$itemTitle" de forma permanente de la base de datos?',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.72),
+            fontSize: 13.5,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(
+              'Cancelar',
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.65)),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFE53935),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: const Text(
+              'Eliminar',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+    try {
+      await onConfirmDelete();
+    } catch (e) {
+      _showFeedback(
+        e.toString().replaceFirst('Exception: ', ''),
+        isError: true,
+      );
+    }
   }
 
   // ==========================================================================
@@ -1730,12 +1846,14 @@ class _CatalogItemCard extends StatelessWidget {
   final String subtitle;
   final String statusLabel;
   final VoidCallback? onTap;
+  final VoidCallback? onDelete;
 
   const _CatalogItemCard({
     required this.title,
     required this.subtitle,
     required this.statusLabel,
     this.onTap,
+    this.onDelete,
   });
 
   @override
@@ -1804,6 +1922,24 @@ class _CatalogItemCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onDelete != null) ...[
+                const SizedBox(width: 6),
+                IconButton(
+                  onPressed: onDelete,
+                  tooltip: 'Eliminar registro',
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    size: 19,
+                    color: Colors.redAccent.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

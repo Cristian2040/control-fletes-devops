@@ -33,8 +33,9 @@ Tracto Track utiliza una arquitectura desacoplada **Cliente Móvil Flutter (Offl
 
 ## 3. Patrones de Diseño Aplicados
 
+- **P1 — Singleton (`OfflineSyncService.instance`)**: En `frontend/lib/core/network/offline_sync_service.dart` utiliza constructor privado (`_internal()`) e instancia única global para centralizar el estado `ONLINE/OFFLINE`, la cola persistente en `SharedPreferences` y la sincronización en segundo plano hacia `POST /api/expenses/batch-sync`.
+- **P2 — Observer (`ValueNotifier` + `ValueListenableBuilder`)**: En `OfflineSyncService` (`isOnlineNotifier`, `pendingCountNotifier`) y `ApiConstants` (`connectionModeNotifier`, `lanIpNotifier`) notifica reactivamente a las pantallas y al encabezado global ante cambios de conectividad, pendientes por sincronizar o modo de red.
+- **P3 — Strategy (`ExpenseSubmissionStrategy`)**: En `frontend/lib/core/patterns/expense_submission_strategy.dart` define una interfaz común de envío de comprobantes con estrategias intercambiables en tiempo de ejecución (`OnlineExpenseSubmissionStrategy` hacia MongoDB Atlas y `OfflineQueueExpenseSubmissionStrategy` hacia la cola local embebida), orquestadas por `ExpenseSubmissionContext` dentro de `ExpenseRepository`. *(Adicionalmente, el backend aplica estrategia JWT en `jwt.strategy.ts`.)*
 - **Repository Pattern (Frontend)**: `AuthRepository`, `CatalogRepository`, `TripRepository` y `ExpenseRepository` aíslan el acceso HTTP de las vistas.
-- **Singleton (`OfflineSyncService.instance`)**: Gestiona el estado reactivo `ONLINE/OFFLINE`, la cola offline en `SharedPreferences` y la sincronización en segundo plano hacia `POST /api/expenses/batch-sync`.
-- **Strategy JWT (`jwt.strategy.ts`)**: Encapsula emisión y verificación de tokens firmados con expiración controlada.
 - **Coherencia Operativa y Financiera**: Reglas estrictas compartidas en cliente y servidor (rangos por tipo de gasto, odómetro incremental, validación de rutas y anticipo `<=` tarifa).
 - **Monitoreo de Rendimiento (`RNF-02`)**: Middleware en `app.ts` que audita el tiempo de respuesta de cada endpoint verificando cumplimiento `< 2000 ms`.

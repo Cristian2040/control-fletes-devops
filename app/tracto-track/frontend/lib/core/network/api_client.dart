@@ -152,4 +152,27 @@ class ApiClient {
       );
     }
   }
+
+  static Future<Map<String, dynamic>> delete(
+    String url, {
+    String? token,
+  }) async {
+    final headers = _buildAuthHeaders(token);
+
+    final response = await _sendWithFallback(
+      url,
+      (uri) => http.delete(uri, headers: headers),
+    );
+
+    final Map<String, dynamic> decoded =
+        jsonDecode(response.body) as Map<String, dynamic>;
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return decoded;
+    } else {
+      throw Exception(
+        decoded['message'] ?? 'Error en la petición (${response.statusCode})',
+      );
+    }
+  }
 }

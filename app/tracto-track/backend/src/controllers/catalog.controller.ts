@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
+import mongoose from 'mongoose';
 import { TruckModel } from '../models/truck.model';
 import { UserModel } from '../models/user.model';
 import { ClientModel } from '../models/client.model';
@@ -424,6 +425,112 @@ export class CatalogController {
       });
     } catch (error: any) {
       res.status(500).json({ ok: false, message: error.message });
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 6. ELIMINACIÓN CRUD DE CATÁLOGOS (DELETE /api/catalogs/.../:id)
+  // --------------------------------------------------------------------------
+  static async deleteTruck(req: Request, res: Response): Promise<void> {
+    try {
+      const id = String(req.params.id || '');
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        res.status(400).json({ ok: false, message: 'ID de camión inválido' });
+        return;
+      }
+      const deleted = await TruckModel.findByIdAndDelete(id);
+      if (!deleted) {
+        res.status(404).json({ ok: false, message: 'Camión no encontrado' });
+        return;
+      }
+      res.status(200).json({
+        ok: true,
+        message: `Camión ${deleted.placa} eliminado correctamente`,
+        deletedId: deleted._id,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        ok: false,
+        message: error.message || 'Error al eliminar el camión',
+      });
+    }
+  }
+
+  static async deleteDriver(req: Request, res: Response): Promise<void> {
+    try {
+      const id = String(req.params.id || '');
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        res.status(400).json({ ok: false, message: 'ID de chofer inválido' });
+        return;
+      }
+      const deleted = await UserModel.findOneAndDelete({
+        _id: id,
+        role: 'chofer',
+      });
+      if (!deleted) {
+        res.status(404).json({ ok: false, message: 'Chofer no encontrado' });
+        return;
+      }
+      res.status(200).json({
+        ok: true,
+        message: `Chofer ${deleted.nombre} eliminado correctamente`,
+        deletedId: deleted._id,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        ok: false,
+        message: error.message || 'Error al eliminar el chofer',
+      });
+    }
+  }
+
+  static async deleteClient(req: Request, res: Response): Promise<void> {
+    try {
+      const id = String(req.params.id || '');
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        res.status(400).json({ ok: false, message: 'ID de cliente inválido' });
+        return;
+      }
+      const deleted = await ClientModel.findByIdAndDelete(id);
+      if (!deleted) {
+        res.status(404).json({ ok: false, message: 'Cliente no encontrado' });
+        return;
+      }
+      res.status(200).json({
+        ok: true,
+        message: `Cliente ${deleted.nombreEmpresa} eliminado correctamente`,
+        deletedId: deleted._id,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        ok: false,
+        message: error.message || 'Error al eliminar el cliente',
+      });
+    }
+  }
+
+  static async deleteRate(req: Request, res: Response): Promise<void> {
+    try {
+      const id = String(req.params.id || '');
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        res.status(400).json({ ok: false, message: 'ID de tarifa inválido' });
+        return;
+      }
+      const deleted = await RateModel.findByIdAndDelete(id);
+      if (!deleted) {
+        res.status(404).json({ ok: false, message: 'Tarifa no encontrada' });
+        return;
+      }
+      res.status(200).json({
+        ok: true,
+        message: `Tarifa ${deleted.origen} -> ${deleted.destino} eliminada correctamente`,
+        deletedId: deleted._id,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        ok: false,
+        message: error.message || 'Error al eliminar la tarifa',
+      });
     }
   }
 }

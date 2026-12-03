@@ -13,10 +13,11 @@ export const connectDatabase = async (): Promise<void> => {
 
   try {
     await mongoose.connect(mongoUri);
-    console.log('✅ Conectado a MongoDB:', mongoUri);
+    const safeUri = mongoUri.replace(/\/\/([^:]+):([^@]+)@/, '//$1:***@');
+    console.log('Conectado a MongoDB:', safeUri);
     await seedInitialData();
   } catch (error) {
-    console.error('❌ Error al conectar a MongoDB:', error);
+    console.error('Error al conectar a MongoDB:', error);
     throw error;
   }
 };
@@ -79,7 +80,7 @@ export const seedInitialData = async (): Promise<void> => {
           activo: true,
         },
       ]);
-      console.log('🌱 Choferes semilla creados -> chofer1 / chofer123');
+      console.log('Choferes semilla creados -> chofer1 / chofer123');
     }
 
     // 3. Semilla de Camiones iniciales
@@ -108,7 +109,7 @@ export const seedInitialData = async (): Promise<void> => {
           estado: 'En Taller',
         },
       ]);
-      console.log('🌱 Camiones semilla creados');
+      console.log('Camiones semilla creados');
     }
 
     // 4. Semilla de Clientes iniciales
@@ -132,7 +133,7 @@ export const seedInitialData = async (): Promise<void> => {
           estado: 'Activo',
         },
       ]);
-      console.log('🌱 Clientes semilla creados');
+      console.log('Clientes semilla creados');
     }
 
     // 5. Semilla de Tarifas iniciales
@@ -156,7 +157,7 @@ export const seedInitialData = async (): Promise<void> => {
           estado: 'Vigente',
         },
       ]);
-      console.log('🌱 Tarifas semilla creadas');
+      console.log('Tarifas semilla creadas');
     }
 
     // 6. Semilla de Viajes y Fletes iniciales
@@ -192,7 +193,7 @@ export const seedInitialData = async (): Promise<void> => {
           estado: 'EN RUTA',
         },
       ]);
-      console.log('🌱 Viajes semilla creados -> FL-901 y FL-900');
+      console.log('Viajes semilla creados -> FL-901 y FL-900');
     }
 
     // 7. Semilla de Gastos / Comprobantes iniciales
@@ -242,9 +243,9 @@ export const seedInitialData = async (): Promise<void> => {
           estadoAuditoria: 'pendiente',
         },
       ]);
-      console.log('🌱 Comprobantes semilla creados');
+      console.log('Comprobantes semilla creados');
     }
   } catch (error) {
-    console.error('❌ Error ejecutando datos semilla:', error);
+    console.error('Error ejecutando datos semilla:', error);
   }
 };

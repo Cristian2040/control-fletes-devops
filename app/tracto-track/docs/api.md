@@ -33,12 +33,16 @@ Las rutas protegidas requieren cabecera `Authorization: Bearer <token_jwt>`.
 | `GET` | `/api/catalogs` | JWT (`admin` / `chofer`) | Retorna los 4 catálogos maestros (`trucks`, `drivers`, `clients`, `rates`). |
 | `POST` | `/api/catalogs/trucks` | JWT + `admin` | Alta de camión (valida formato de placa y año `>= 1990`). |
 | `PUT` | `/api/catalogs/trucks/:id` | JWT + `admin` | Actualiza unidad de flota. |
+| `DELETE` | `/api/catalogs/trucks/:id` | JWT + `admin` | Elimina permanentemente un camión del catálogo. |
 | `POST` | `/api/catalogs/drivers` | JWT + `admin` | Alta de chofer y creación de sus credenciales de acceso. |
 | `PUT` | `/api/catalogs/drivers/:id` | JWT + `admin` | Actualiza perfil de chofer. |
+| `DELETE` | `/api/catalogs/drivers/:id` | JWT + `admin` | Elimina permanentemente un chofer (`role: 'chofer'`). |
 | `POST` | `/api/catalogs/clients` | JWT + `admin` | Alta de cliente contratante. |
 | `PUT` | `/api/catalogs/clients/:id` | JWT + `admin` | Actualiza cliente. |
+| `DELETE` | `/api/catalogs/clients/:id` | JWT + `admin` | Elimina permanentemente un cliente. |
 | `POST` | `/api/catalogs/rates` | JWT + `admin` | Alta de tarifa (valida `origen != destino` y `anticipoSugerido <= tarifaPactada`). |
 | `PUT` | `/api/catalogs/rates/:id` | JWT + `admin` | Actualiza tarifa. |
+| `DELETE` | `/api/catalogs/rates/:id` | JWT + `admin` | Elimina permanentemente una tarifa. |
 
 ---
 

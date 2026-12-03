@@ -62,4 +62,30 @@ router.put(
   CatalogController.updateRate
 );
 
+// DELETE /api/catalogs/.../:id -> Solo el Dueño de Flotilla ('admin') puede eliminar registros de catálogo
+router.delete(
+  '/trucks/:id',
+  authenticateJWT,
+  authorizeRoles('admin'),
+  CatalogController.deleteTruck
+);
+router.delete(
+  '/drivers/:id',
+  authenticateJWT,
+  authorizeRoles('admin'),
+  CatalogController.deleteDriver
+);
+router.delete(
+  '/clients/:id',
+  authenticateJWT,
+  authorizeRoles('admin'),
+  CatalogController.deleteClient
+);
+router.delete(
+  '/rates/:id',
+  authenticateJWT,
+  authorizeRoles('admin'),
+  CatalogController.deleteRate
+);
+
 export default router;
