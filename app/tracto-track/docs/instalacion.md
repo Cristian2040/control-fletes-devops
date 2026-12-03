@@ -1,56 +1,32 @@
-# Guía de Instalación y Ejecución — Tracto Trak (SPF)
+# Guía de Instalación, Red Local y Build de Entrega — Tracto Track (SPF)
 
 ## 1. Requisitos Previos
+- **Node.js** v20 LTS (`npm`)
+- **MongoDB** v6+ / v8+ en ejecución (`mongodb://localhost:27017`)
+- **Flutter SDK** 3.10+ (Dart 3.10+) y Android SDK (API 34–36)
 
-- **Node.js** v18 LTS o v20 LTS (`npm` incluido)
-- **MongoDB** v6+ / v8+ corriendo localmente en `mongodb://localhost:27017`
-- **Flutter SDK** 3.10+ (Dart 3.10+) y **Android Studio / SDK** (para emulador o dispositivo físico Android)
-- **Git**
-
----
-
-## 2. Configuración del Backend
-
+## 2. Backend (TypeScript / Express)
 ```powershell
 cd backend
-copy .env.example .env
 npm install
-npm run dev
+npm run seed          # Crea usuarios base (admin, chofer1, chofer2), camiones, clientes, tarifas y viajes
+npm run dev           # Levanta el servidor en http://localhost:3000
+npm run build         # Genera el build de producción en backend/dist/
 ```
 
-Variables recomendadas en `backend/.env`:
-```env
-PORT=3000
-MONGODB_URI=mongodb://localhost:27017/spf_autotransporte
-JWT_SECRET=tracto_trak_secreto_dev
-NODE_ENV=development
-STORAGE_TYPE=local
-```
-
-Verifica que el servidor responde abriendo `http://localhost:3000/health`.
-
----
-
-## 3. Configuración y Ejecución del Frontend (Flutter)
-
+## 3. Frontend (Flutter)
 ```powershell
 cd frontend
 flutter pub get
-flutter run
+flutter run           # Emulador Android (http://10.0.2.2:3000/api) o dispositivo físico
 ```
 
-> **Nota sobre plugins nativos**: Tras instalar o actualizar paquetes nativos como `image_picker`, se debe detener la aplicación y volver a ejecutar `flutter run` (un *Hot Reload* no registra plugins nuevos de Android).
+### Alternar entre Emulador y Dispositivo Físico en la misma red Wi-Fi
+Desde la pantalla de **Inicio de Sesión**, toca el botón **`Red: Emulador / Local`** para cambiar en vivo al modo **Dispositivo Físico (LAN)** e ingresar la IP local de tu laptop (ej. `192.168.0.102:3000`), configuración que se persiste automáticamente en `ApiConstants`.
 
----
-
-## 4. Conexión en Emulador vs Dispositivo Físico
-
-La URL del servidor puede ajustarse en caliente desde el ícono de configuración de red (esquina superior izquierda de la pantalla de Login):
-
-| Escenario | URL Base a configurar |
-|-----------|-----------------------|
-| **Emulador Android Studio** (por defecto) | `http://10.0.2.2:3000` |
-| **Celular físico por USB** (`adb reverse tcp:3000 tcp:3000`) | `http://127.0.0.1:3000` |
-| **Celular físico en la misma red Wi-Fi / Hotspot** | `http://<IP_DE_TU_LAPTOP>:3000` (ej. `http://192.168.137.1:3000`) |
-
-Si pruebas en red Wi-Fi local en Windows, asegúrate de permitir el puerto TCP `3000` en el Firewall de Windows.
+## 4. Build de Entrega (Release APK — S10-05)
+```powershell
+cd frontend
+flutter build apk --release
+# Artefacto generado en: frontend/build/app/outputs/flutter-apk/app-release.apk
+```

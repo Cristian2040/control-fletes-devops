@@ -376,3 +376,44 @@ Registro de entregas por Sprint, con lo construido, pruebas y decisiones.
 ### Pruebas
 - Backend: `backend/test/compresion.test.js` (**8 suites / 68 tests pasando**).
 - Frontend: `frontend/test/sprint9_compresion_perfil_test.dart` (**7 suites / 63 tests pasando** en toda la suite de Flutter).
+
+---
+
+## Sprint 10 — Motor de Liquidaciones Automatizadas, Reporte Consolidado, Integración E2E, UAT y Entrega Final (S10-01 a S10-05 — US-13)
+
+**Fecha:** Diciembre 2026
+
+### Entregables
+
+#### S10-01 · Motor de Liquidaciones Automatizadas (`US-13`)
+- **Backend (`backend/src/controllers/trip.controller.ts` & `trip.routes.ts`)**:
+  - `TripController.calculateSettlementSummary(trip, expenses)` y endpoint `GET /api/trips/:id/settlement` protegido con JWT + `authorizeRoles('admin')`.
+  - Calcula automáticamente `tarifa`, `anticipo`, `gastosValidados` (descontando **únicamente** tickets con `estadoAuditoria: 'aprobado'`), `gastosPendientes`, `saldoFinalChofer` (`anticipo − gastosValidados`) y `saldoNetoOperacion`.
+  - Endpoint `PATCH /api/trips/:id/settlement` que permite transicionar estados (`PENDIENTE` → `EN CURSO` → `COMPLETADA`) y al liquidar marca el viaje como `COMPLETADO` liberando chofer y unidad.
+- **Frontend (`frontend/lib/features/admin/admin_liquidacion_view.dart` & `trip_repository.dart`)**:
+  - Vista completa de liquidación con pestañas de filtro (`Todas`, `Pendiente`, `En Curso`, `Completada`), selector de flete, desglose financiero, lista de tickets aprobados interactivos y acciones `Marcar En Curso` / `Marcar Liquidada`.
+
+#### S10-02 · Reporte Consolidado de Fletes y Gastos por Chofer y Camión
+- **Backend (`GET /api/trips/reports/consolidated`)**:
+  - `TripController.buildConsolidatedReport(trips, expenses)` y endpoint protegido para `admin` que retorna `resumenGlobal`, `porChofer`, `porCamion` y `porFlete`, con soporte de filtros (`?choferUsername`, `?unidadPlaca`, `?estadoLiquidacion`).
+- **Frontend (`AdminLiquidacionView._showConsolidatedReportModal`)**:
+  - Modal interactivo **Reporte Consolidado de Flotilla** con KPIs globales y selector de agrupación en 3 pestañas: **Por Chofer**, **Por Camión** y **Por Flete**.
+
+#### S10-03 · Pruebas de Integración End-to-End sobre Todos los Módulos
+- **Backend (`npm run test:all`)**:
+  - `test/auth.test.ts` (autenticación, hashing `bcrypt` y JWT).
+  - `test/security.test.ts` (7 pruebas: sanitización NoSQL/XSS, Magic Bytes, cabeceras HTTP, anti-bypass Login/JWT/RBAC y anti-fuerza bruta HTTP 429).
+  - `test/integration_e2e.test.ts` (7 pruebas E2E cubriendo coherencia de gastos, odómetro, archivos no-imagen, catálogos, viajes, **S10-01 liquidaciones** y **S10-02 reporte consolidado + RBAC**).
+- **Frontend (`flutter test`)**:
+  - `test/widget_test.dart`, `test/security_validation_test.dart` (5 pruebas QA) y `test/integration_e2e_test.dart` (7 pruebas E2E cubriendo Admin Viajes, Catálogos, Offline-First, filtro GPS, cabecera reactiva, RBAC y **Sprint 10 Liquidación + Reporte Consolidado**).
+
+#### S10-04 · Pruebas de Aceptación de Usuario (UAT) con el Product Owner
+- Matriz completa de aceptación documentada en [`docs/uat-sprint10.md`](uat-sprint10.md) con los 11 criterios UAT aprobados y firmas de cierre.
+
+#### S10-05 · Corrección de Bugs, Integración Visual en Documentación y Build de Entrega
+- Compilación de producción TypeScript (`npm run build`), análisis estático de Flutter (`flutter analyze`) y generación de APK release (`flutter build apk --release`).
+- Integración de las **32 capturas oficiales del nuevo diseño** (`docs/images/`) en `README.md`, `docs/frontend.md` y `docs/uat-sprint10.md`.
+
+| Panel de Control Final | Liquidación Automatizada (US-13) | Ruta y Navegación GPS (Chofer) |
+| :---: | :---: | :---: |
+| ![Tablero](images/admin/Captura%20de%20pantalla%202026-11-26%20231029.png) | ![Liquidación](images/admin/Captura%20de%20pantalla%202026-11-26%20231326.png) | ![Ruta Chofer](images/chofer/Captura%20de%20pantalla%202026-11-26%20231423.png) |

@@ -1,78 +1,100 @@
-# Tracto Trak — Sistema de Gestión para el Autotransporte de Carga (SPF)
+# Tracto Track — Sistema de Gestión para el Autotransporte de Carga (SPF)
 
-Aplicación móvil multiplataforma (Android/iOS) desarrollada en **Flutter** con backend **Node.js/Express** y base de datos **MongoDB**, diseñada para digitalizar el control operativo y financiero del autotransporte de carga federal.
+Aplicación móvil multiplataforma (**Flutter / Dart**) con backend **Node.js + Express + TypeScript** y base de datos **MongoDB**, diseñada para digitalizar la operación integral del autotransporte de carga federal: catálogos, despacho de viajes, navegación y telemetría GPS en tiempo real, captura de gastos con fotografía comprimida (online/offline), auditoría en ruta y motor de liquidaciones automatizadas con reportes consolidados.
 
-## Módulos principales
+---
 
-| Módulo | Rol | Pantallas | Estado |
-|--------|-----|-----------|--------|
-| Autenticación | Chofer / Dueño | C-01, A-01, Registro | Implementado (Sprints 1–2) |
-| Chofer en Ruta | Operador | C-02 a C-06 | Implementado (Sprints 3–5, 9) |
-| Panel Administrativo | Dueño de Flota | A-02 a A-14, A-17 | Implementado (Sprints 6–9) |
-| Liquidación Automatizada | Dueño de Flota | A-15, A-16 | Pendiente (Sprint 10) |
-| Taller / Mecánica | Operador / Admin | Lista, Formulario, Detalle | Implementado |
+## Vista Previa del Diseño Final
 
-## Stack tecnológico
+| Splash Screen | Inicio de Sesión | Panel de Control (Admin) | Ruta y GPS en Vivo (Chofer) |
+| :---: | :---: | :---: | :---: |
+| ![Splash](docs/images/splash-screen.png) | ![Login](docs/images/login.png) | ![Tablero Admin](docs/images/admin/Captura%20de%20pantalla%202026-11-26%20231029.png) | ![Ruta Chofer](docs/images/chofer/Captura%20de%20pantalla%202026-11-26%20231423.png) |
 
-- **Frontend:** Flutter (Dart) — Android e iOS (`http`, `shared_preferences`, `image_picker`, `image`)
-- **Backend:** Node.js + Express (API REST con `helmet`, `cors`, `morgan`)
-- **Base de datos:** MongoDB con Mongoose (`spf_autotransporte`)
-- **Autenticación:** JWT (`jsonwebtoken`) + contraseñas cifradas con `bcryptjs` (RNF-04)
-- **Offline-First & Sync:** Persistencia embebida (`LocalGastoStorage` / `LocalGastoRepository` sobre `shared_preferences`) con sincronización automática y manual por lotes (US-04, US-05)
-- **Evidencia Fotográfica:** Captura real con cámara y galería (`image_picker`) + compresión automática JPEG (`ImageCompressorService`, US-09comp) + adaptador de almacenamiento `backend/uploads/` (S-04)
+| Monitoreo GPS en Vivo | Auditoría Fotográfica | Liquidación Automatizada (US-13) | Captura de Gasto (RF-02) |
+| :---: | :---: | :---: | :---: |
+| ![Monitoreo GPS](docs/images/admin/Captura%20de%20pantalla%202026-11-26%20231103.png) | ![Auditoría](docs/images/admin/Captura%20de%20pantalla%202026-11-26%20231313.png) | ![Liquidación](docs/images/admin/Captura%20de%20pantalla%202026-11-26%20231326.png) | ![Captura Gasto](docs/images/chofer/Captura%20de%20pantalla%202026-11-26%20231501.png) |
 
-## Estructura del proyecto
+> Consulta la galería completa con las **32 pantallas del nuevo diseño** en [docs/frontend.md](docs/frontend.md).
+
+---
+
+## Módulos Principales (Sprints 1 a 10 Completados)
+
+| Módulo | Rol | Funcionalidades Clave | Estado |
+|--------|-----|-----------------------|--------|
+| **Autenticación y Seguridad** | Admin / Chofer | Login JWT + bcrypt, RBAC anti-bypass, anti-fuerza bruta (HTTP 429), sanitización NoSQL/XSS, selector de red Emulador/LAN | Completado |
+| **Chofer en Ruta** | `chofer` | Navegación paso a paso con OpenStreetMap + clima Open-Meteo, telemetría GPS en vivo, captura de gastos con cámara/galería y compresión `US-09comp`, cola Offline-First + sincronización por lotes, bitácora y perfil | Completado |
+| **Panel Administrativo** | `admin` | Tablero de control KPI (responsivo teléfono/tablet), gestión de Viajes y monitoreo GPS en vivo, Catálogos Operativos (Camiones, Choferes, Clientes, Tarifas con selector de mapa), Auditoría en Ruta y validación fotográfica | Completado |
+| **Liquidaciones y Reportes** | `admin` | Motor de Liquidaciones Automatizadas (`US-13`, S10-01) y Reporte Consolidado de flotilla agrupado **Por Chofer**, **Por Camión** y **Por Flete** (S10-02) | Completado |
+
+---
+
+## Stack Tecnológico
+
+- **Frontend:** Flutter (Dart 3.10+) — `http`, `shared_preferences`, `image_picker`, `flutter_map`, `latlong2`, `geolocator`
+- **Backend:** Node.js + Express + **TypeScript 5.6** (`mongoose`, `jsonwebtoken`, `bcrypt`, `cors`, `dotenv`)
+- **Base de Datos:** MongoDB (`tracto_track`)
+- **Mapas y Clima:** OpenStreetMap + OSRM Routing + Open-Meteo Live (`FreeMapWeatherService`)
+- **Seguridad:** JWT + RBAC (`authorizeRoles`), cabeceras de seguridad HTTP (`X-Frame-Options`, `X-Content-Type-Options`, CSP), sanitización anti-NoSQL/XSS, Rate Limiting, bloqueo anti-fuerza bruta y verificación binaria de imágenes (*Magic Bytes*)
+- **Offline-First:** `OfflineSyncService` sobre `shared_preferences` con sincronización por lotes `POST /api/expenses/batch-sync`
+
+---
+
+## Estructura del Proyecto
 
 ```text
-├── backend/          # API REST (Node.js + Express + MongoDB + Jest)
+├── backend/              # API REST en TypeScript (Node.js + Express + MongoDB)
 │   ├── src/
-│   │   ├── config/       # Variables de entorno y conexión a MongoDB
-│   │   ├── controllers/  # auth, gasto, catalogo, viaje, mecanica
-│   │   ├── middlewares/  # JWT (auth.js) y errorHandler.js
-│   │   ├── models/       # Usuario, Camion, Chofer, Cliente, Tarifa, Viaje, Gasto, OrdenMecanica
-│   │   ├── routes/       # health, auth, gastos, catalogos, viajes, mecanica
-│   │   ├── services/     # imageStorageService (S-04 / US-09comp)
-│   │   └── strategies/   # Patrón P3 Strategy de validación de gastos
-│   └── test/         # 8 suites de pruebas Jest + Supertest (68 tests)
-├── frontend/         # App móvil (Flutter/Dart)
+│   │   ├── config/       # database.ts, seed.ts
+│   │   ├── controllers/  # auth, catalog, trip (incl. liquidaciones y reportes), expense
+│   │   ├── middlewares/  # auth.middleware.ts (JWT/RBAC), security.middleware.ts
+│   │   ├── models/       # user, truck, client, rate, trip, expense
+│   │   ├── routes/       # auth, catalog, trip, expense
+│   │   ├── services/     # auth.service.ts
+│   │   └── strategies/   # jwt.strategy.ts
+│   └── test/             # auth.test.ts, security.test.ts, integration_e2e.test.ts
+├── frontend/             # App móvil Flutter/Dart
 │   ├── lib/
-│   │   ├── core/         # constants, network (ApiClient), routes, services, theme
-│   │   ├── data/         # datasources, models, repositories
-│   │   ├── features/     # auth, chofer, admin, mecanica
-│   │   └── shared/       # widgets compartidos (OnlineIndicator, StatusBadge)
-│   └── test/         # 7 suites de pruebas Flutter (63 tests)
-└── docs/             # Documentación técnica completa
-    └── context/      # PDFs fuente de especificación (NO modificar)
+│   │   ├── core/         # api_constants, api_client, free_map_weather_service, offline_sync_service
+│   │   ├── data/         # models (user, catalog, trip, expense) & repositories
+│   │   ├── features/     # auth/, admin/, chofer/
+│   │   └── shared/       # tracto_top_header, route_map_picker_modal, trip_detail_modal, expense_detail_modal
+│   └── test/             # widget_test.dart, security_validation_test.dart, integration_e2e_test.dart
+└── docs/                 # Documentación técnica completa + galería visual en docs/images/
 ```
 
-## Inicio rápido
+---
+
+## Inicio Rápido
 
 ### Backend
 ```bash
 cd backend
-cp .env.example .env          # Configurar variables de entorno (PORT, MONGODB_URI, JWT_SECRET)
 npm install
-npm run dev                   # Inicia el servidor con nodemon en http://localhost:3000
-npm test                      # Ejecuta las 8 suites / 68 pruebas con Jest + MongoMemoryServer
-npx jest --coverage           # Ejecuta pruebas con reporte de cobertura
+npm run seed                  # Carga datos iniciales en MongoDB
+npm run dev                   # Inicia API en http://localhost:3000
+npm run build                 # Compila TypeScript a dist/
+npm run test:all              # Ejecuta auth + security + integration_e2e
 ```
 
 ### Frontend
 ```bash
 cd frontend
 flutter pub get
-flutter run                   # Ejecuta la app en emulador Android (10.0.2.2:3000) o dispositivo físico
-flutter test                  # Ejecuta las 7 suites / 63 pruebas unitarias y de widgets
+flutter run                   # Ejecuta en emulador Android o dispositivo físico
+flutter test                  # Ejecuta suites de widgets, seguridad e integración E2E
+flutter build apk --release   # Genera APK de entrega (S10-05)
 ```
+
+---
 
 ## Documentación
 
-Consulta el [índice de documentación](docs/README.md) para acceder a la arquitectura, referencia de la API REST, modelos de datos, trazabilidad RF/RNF/US, flujo offline-sync, guía de pruebas, instalación y registro por Sprint.
+Consulta el [índice de documentación](docs/README.md) para acceder a arquitectura, API REST, modelo de datos, mapa de pantallas con capturas reales, matriz de trazabilidad, UAT del Sprint 10 y registro completo por Sprint.
 
-## Control de versiones
+## Control de Versiones
 
-- **Estrategia:** Gitflow simplificado (`main`, `tracto-track-app`, ramas `feature/*`, `fix/*`)
-- **Commits:** Conventional Commits (`tipo(alcance): descripción`)
+- **Estrategia:** Gitflow simplificado (`main`, `tracto-track-app`) + Conventional Commits
 - **Repositorios:**
-  - Principal: `https://github.com/FelipeEstrellaPro/tracto-track.git` (rama `main`)
-  - DevOps Integrado: `https://github.com/Cristian2040/control-fletes-devops.git` (rama `tracto-track-app`)
+  - Principal: `https://github.com/FelipeEstrellaPro/tracto-track.git` (`main`)
+  - DevOps Integrado: `https://github.com/Cristian2040/control-fletes-devops.git` (`tracto-track-app`)
