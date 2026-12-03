@@ -1,5 +1,7 @@
 # Dependencias y build de Node.js
 node_modules/
+dist/
+backend/dist/
 npm-debug.log*
 .env
 
