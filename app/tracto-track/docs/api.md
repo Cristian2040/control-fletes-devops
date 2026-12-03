@@ -1,73 +1,66 @@
-# Referencia de API REST — Tracto Trak (SPF)
+# Referencia de API REST — Tracto Track (SPF)
 
-Base URL local por defecto: `http://localhost:3000` (Emulador Android: `http://10.0.2.2:3000`).  
-Todas las rutas bajo `/api/*` (excepto login y registro) requieren cabecera:
+Backend implementado en **TypeScript (`backend/src/`)**.  
+- Base URL local: `http://localhost:3000/api`  
+- Base URL Emulador Android: `http://10.0.2.2:3000/api`  
+- Base URL Dispositivo Físico en LAN: `http://<IP_LOCAL>:3000/api` (configurable desde la pantalla de Login).
 
-```http
-Authorization: Bearer <token_jwt>
-```
+Las rutas protegidas requieren cabecera `Authorization: Bearer <token_jwt>`.
 
 ---
 
-## 1. Salud del Servidor
+## 1. Salud del Sistema
 
-| Método | Ruta | Auth | Descripción |
-|--------|------|------|-------------|
-| `GET` | `/health` | Pública | Retorna estado del servidor, marca de tiempo y estado de conexión a MongoDB. |
-| `GET` | `/uploads/:archivo` | Pública | Sirve estáticamente las evidencias fotográficas almacenadas localmente (S-04). |
+| Método | Ruta | Auth / Rol | Descripción |
+|--------|------|------------|-------------|
+| `GET` | `/api/health` | Pública | Verifica disponibilidad del servicio (`{ ok: true, service, timestamp }`). |
 
 ---
 
 ## 2. Autenticación (`/api/auth`)
 
-| Método | Ruta | Auth | Body / Respuesta |
-|--------|------|------|------------------|
-| `POST` | `/api/auth/register` | Pública | `{ nombre, username, password, rol, email }` → `201 Created` con `{ ok, token, usuario }`. |
-| `POST` | `/api/auth/login` | Pública | `{ username, password }` → `200 OK` con `{ ok, token, usuario }`. |
-| `GET` | `/api/auth/perfil` | JWT | Retorna datos del usuario autenticado. |
+| Método | Ruta | Auth / Rol | Descripción |
+|--------|------|------------|-------------|
+| `POST` | `/api/auth/login` | Pública (Rate Limit + Anti-BruteForce) | Autentica por `identifier` (usuario o correo) y `password`. Retorna `{ ok, token, user }`. |
+| `GET` | `/api/auth/me` | JWT | Retorna el perfil del usuario autenticado. |
 
 ---
 
-## 3. Gastos y Auditoría en Ruta (`/api/gastos`) — RF-02, RF-06, US-03, US-08, US-08b, US-09comp
+## 3. Catálogos Operativos (`/api/catalogs`) — RF-05
 
-| Método | Ruta | Auth | Descripción |
-|--------|------|------|-------------|
-| `POST` | `/api/gastos` | JWT | Registra un gasto (`tipo`, `monto`, `odometro`, `proveedor`, `fotografiaBase64`/`fotografiaUrl`, `placasCamion`, `folioOffline`). Aplica **Strategy P3**, procesa imagen (`imageStorageService`), verifica idempotencia por `folioOffline` y genera folio `#TT-######`. |
-| `GET` | `/api/gastos` | JWT | Lista gastos (operador ve los propios; admin ve todos y filtra por `?choferId`, `?tipo`, `?estadoAuditoria`). Retorna `totalComprobantes`, `totalImporte`, `pendientesAuditoria` y `data.gastos`. |
-| `GET` | `/api/gastos/:id` | JWT | Consulta un comprobante por `_id` o `folio` (`#TT-######`). |
-| `PUT` / `PATCH` | `/api/gastos/:id/auditoria` | JWT | Dictamina un ticket (A-14): `{ estadoAuditoria: "aprobado" \| "rechazado" \| "pendiente", motivoRechazo? }`. |
-
----
-
-## 4. Catálogos Operativos (`/api/*`) — RF-05 (Sprint 6)
-
-| Método | Ruta | Auth | Descripción |
-|--------|------|------|-------------|
-| `GET` | `/api/camiones` | JWT | Lista unidades de flota. Filtros: `?q`, `?estado`. |
-| `POST` | `/api/camiones` | JWT | Alta de camión: `{ placas, marca, modelo, anio, capacidadCarga, estado? }`. |
-| `GET` | `/api/choferes` | JWT | Lista operadores. Filtros: `?q`, `?estado`. |
-| `POST` | `/api/choferes` | JWT | Alta de chofer: `{ nombre, licencia, telefono, empresa?, estado? }`. |
-| `GET` | `/api/clientes` | JWT | Lista clientes. Filtros: `?q`, `?estado`. |
-| `POST` | `/api/clientes` | JWT | Alta de cliente: `{ razonSocial, rfc, diasCredito, estado? }`. |
-| `GET` | `/api/tarifas` | JWT | Lista tarifas pactadas. Filtro: `?q`. |
-| `POST` | `/api/tarifas` | JWT | Alta de tarifa: `{ ruta, tipoCarga, montoBase, capacidadTon?, estado? }`. |
+| Método | Ruta | Auth / Rol | Descripción |
+|--------|------|------------|-------------|
+| `GET` | `/api/catalogs` | JWT (`admin` / `chofer`) | Retorna los 4 catálogos maestros (`trucks`, `drivers`, `clients`, `rates`). |
+| `POST` | `/api/catalogs/trucks` | JWT + `admin` | Alta de camión (valida formato de placa y año `>= 1990`). |
+| `PUT` | `/api/catalogs/trucks/:id` | JWT + `admin` | Actualiza unidad de flota. |
+| `POST` | `/api/catalogs/drivers` | JWT + `admin` | Alta de chofer y creación de sus credenciales de acceso. |
+| `PUT` | `/api/catalogs/drivers/:id` | JWT + `admin` | Actualiza perfil de chofer. |
+| `POST` | `/api/catalogs/clients` | JWT + `admin` | Alta de cliente contratante. |
+| `PUT` | `/api/catalogs/clients/:id` | JWT + `admin` | Actualiza cliente. |
+| `POST` | `/api/catalogs/rates` | JWT + `admin` | Alta de tarifa (valida `origen != destino` y `anticipoSugerido <= tarifaPactada`). |
+| `PUT` | `/api/catalogs/rates/:id` | JWT + `admin` | Actualiza tarifa. |
 
 ---
 
-## 5. Tablero y Viajes / Fletes (`/api/tablero`, `/api/viajes`) — RNF-01, RF-05, US-07 (Sprint 7)
+## 4. Viajes, Telemetría GPS, Liquidaciones y Reportes (`/api/trips`) — RF-05, US-07, US-13, S10-01, S10-02
 
-| Método | Ruta | Auth | Descripción |
-|--------|------|------|-------------|
-| `GET` | `/api/tablero/resumen` | JWT | Retorna KPIs para A-02: `{ empresa, base, viajesActivos, ticketsPorAuditar, unidadesFlota }`. |
-| `GET` | `/api/viajes` | JWT | Lista despachos activos (A-03). Filtros: `?q`, `?estado`. |
-| `POST` | `/api/viajes` | JWT | Emite orden de viaje (A-04): `{ cliente, origen, destino, camion, chofer, tarifaPactada, anticipoEntregado }` → genera folio `FL-###`. |
+| Método | Ruta | Auth / Rol | Descripción |
+|--------|------|------------|-------------|
+| `GET` | `/api/trips` | JWT | Lista viajes. Soporta `?choferUsername=...` y `?estado=...`. |
+| `POST` | `/api/trips` | JWT + `admin` | Asigna un nuevo viaje (`FL-###`), valida tarifa (`$500..$500,000`), `anticipo <= tarifa`, `origen != destino` y actualiza estado de unidad/chofer. |
+| `PATCH` | `/api/trips/:id/status` | JWT | Cambia estado operativo (`PENDIENTE` → `EN CURSO` → `COMPLETADO`) y libera unidad/chofer al completar. |
+| `PATCH` | `/api/trips/:id/telemetry` | JWT | Recibe telemetría GPS en vivo (`currentLat`, `currentLng`, `remainingKm`, `remainingMinutes`, `nextInstruction`). |
+| `GET` | `/api/trips/:id/settlement` | JWT + `admin` | **S10-01 (US-13):** Motor de liquidaciones automatizadas; calcula `tarifa`, `anticipo`, `gastosValidados` (solo `aprobado`), `saldoFinalChofer` y `ticketsValidados`. |
+| `PATCH` | `/api/trips/:id/settlement` | JWT + `admin` | Actualiza estado de liquidación (`PENDIENTE` / `EN CURSO` / `COMPLETADA`). Al marcar `COMPLETADA` cierra el viaje y libera unidad y chofer. |
+| `GET` | `/api/trips/reports/consolidated` | JWT + `admin` | **S10-02:** Genera el reporte consolidado de fletes y gastos agrupado en `resumenGlobal`, `porChofer`, `porCamion` y `porFlete`. Filtros opcionales: `?choferUsername`, `?unidadPlaca`, `?estadoLiquidacion`. |
 
 ---
 
-## 6. Módulo de Mecánica (`/api/mecanica`)
+## 5. Gastos en Ruta, Sincronización Offline y Auditoría (`/api/expenses`) — RF-02, RF-04, RF-06, US-08, US-09comp
 
-| Método | Ruta | Auth | Descripción |
-|--------|------|------|-------------|
-| `GET` | `/api/mecanica` | JWT | Lista órdenes de mantenimiento mecánico. |
-| `POST` | `/api/mecanica` | JWT | Crea orden de mantenimiento con refacciones y diagnóstico. |
-| `GET` / `PUT` / `DELETE` | `/api/mecanica/:id` | JWT | Consulta, actualiza estado o elimina una orden mecánica. |
+| Método | Ruta | Auth / Rol | Descripción |
+|--------|------|------------|-------------|
+| `GET` | `/api/expenses` | JWT | Lista comprobantes de gastos (filtrables por chofer, folio o estado de auditoría). |
+| `POST` | `/api/expenses` | JWT | Registra un gasto con validación de coherencia financiera (Diésel `$100–$35k`, Fluidos `$50–$12k`, Viáticos `$20–$5k`), odómetro (`1–3,500,000 km`) y verificación *Magic Bytes* de la fotografía comprimida. |
+| `POST` | `/api/expenses/batch-sync` | JWT | Sincronización por lotes de registros capturados offline (Sprint 5). |
+| `PATCH` | `/api/expenses/:id/audit` | JWT + `admin` | Aprueba (`aprobado`) o rechaza (`rechazado`) un comprobante fotográfico (`US-08`, `US-08b`). |
