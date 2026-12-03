@@ -23,6 +23,7 @@ import 'package:tracto_track/core/network/offline_sync_service.dart';
 import 'package:tracto_track/data/models/user_model.dart';
 import 'package:tracto_track/features/admin/admin_catalogos_view.dart';
 import 'package:tracto_track/features/admin/admin_liquidacion_view.dart';
+import 'package:tracto_track/features/admin/admin_tablero_view.dart';
 import 'package:tracto_track/features/admin/admin_viajes_view.dart';
 import 'package:tracto_track/shared/tracto_top_header.dart';
 
@@ -304,6 +305,34 @@ void main() {
         await tester.pump();
         expect(find.textContaining('CONSOLIDADO POR CAMIÓN'), findsOneWidget);
         expect(find.textContaining('NLZ-8823-A'), findsWidgets);
+      },
+    );
+
+    testWidgets(
+      '8. Tablero Admin (A-02): muestra datos reales y sección VIAJES ACTIVOS sin Base Monterrey ni Módulos del Sistema',
+      (WidgetTester tester) async {
+        await tester.binding.setSurfaceSize(const Size(430, 1200));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: AdminTableroView(
+                  companyName: 'Transportes Flores S.A.',
+                  onNavigateToTab: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.text('PANEL DE CONTROL (RNF-01)'), findsOneWidget);
+        expect(find.text('VIAJES ACTIVOS'), findsOneWidget);
+        expect(find.text('Base Monterrey'), findsNothing);
+        expect(find.text('MÓDULOS DEL SISTEMA'), findsNothing);
       },
     );
   });
